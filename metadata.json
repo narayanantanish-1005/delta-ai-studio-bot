@@ -1,0 +1,5 @@
+{
+  "name": "Delta AI Studio Bot v4.0",
+  "description": "Autonomous Binance-discipline dual-sleeve crypto perpetuals trading terminal powered by Google AI Studio (Gemini) and Delta Exchange. Connect your own API keys in-browser to activate 75% capital deployment (50% 10m Scalp + 25% 4h Swing), live Top 25 Gainers/Losers + BTCUSD scanning, and -18% AI drawdown analysis.",
+  "requestFramePermissions": []
+}

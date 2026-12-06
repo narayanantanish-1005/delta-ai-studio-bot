@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delta AI Studio Bot v4.0 — Autonomous Dual-Sleeve Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">Δ</div>
+      <div>
+        <div class="brand-title">DELTA AI STUDIO <span class="badge-v4">v4.0</span></div>
+        <div class="brand-sub">75% Dual-Sleeve Engine • Google AI Studio + Delta Exchange</div>
+      </div>
+    </div>
+
+    <div class="topbar-status">
+      <button type="button" class="pill-btn" id="btn-open-connect">
+        <span class="dot" id="dot-gemini"></span>
+        <span id="lbl-gemini">Gemini: Not Connected</span>
+      </button>
+      <button type="button" class="pill-btn" id="btn-open-connect-delta">
+        <span class="dot" id="dot-delta"></span>
+        <span id="lbl-delta">Delta: Paper / Public</span>
+      </button>
+      <div class="mode-switch" title="Switch Paper vs Live Execution">
+        <button type="button" class="mode-opt active" data-exec-mode="paper" id="btn-mode-paper">PAPER</button>
+        <button type="button" class="mode-opt" data-exec-mode="live" id="btn-mode-live">LIVE</button>
+      </div>
+      <button type="button" class="btn btn-gold" id="btn-toggle-bot">ACTIVATE BOT</button>
+      <button type="button" class="btn btn-danger hidden" id="btn-flatten-all">FLATTEN ALL</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Onboarding / API Connection Banner (shown prominently when keys aren't connected) -->
+    <section class="connect-banner" id="connect-banner">
+      <div class="connect-banner-text">
+        <span class="kicker">ZERO-SERVER IN-BROWSER EXECUTION • YOUR KEYS STAY ON YOUR DEVICE</span>
+        <h1>Connect Google AI Studio &amp; Delta Exchange to Activate</h1>
+        <p>
+          Paste your <strong>Google AI Studio (Gemini) API Key</strong> and <strong>Delta Exchange API Key &amp; Secret</strong>.
+          The bot trades directly from your browser IP using Web Crypto HMAC-SHA256 — <strong>75% capital</strong>
+          (50% 10m Scalp &ge;+10% ROE + 25% 4h Swing +200% ROE), <strong>Top 25 Gainers/Losers + BTCUSD</strong>,
+          and automatic <strong>-18% ROE</strong> DCA/Cut analysis.
+        </p>
+      </div>
+      <div class="connect-banner-actions">
+        <button type="button" class="btn btn-gold btn-lg" id="btn-banner-connect">Connect API Keys</button>
+        <button type="button" class="btn btn-ghost btn-lg" id="btn-banner-demo">Run Paper Mode with Gemini</button>
+      </div>
+    </section>
+
+    <!-- Top KPI Strip -->
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <div class="kpi-label">Available / Reference Equity</div>
+        <div class="kpi-value mono" id="kpi-equity">$1,000.00</div>
+        <div class="kpi-sub" id="kpi-equity-sub">75% Active ($750.00) • 25% Reserve ($250.00)</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-label">10-Minute Pacing Window</div>
+        <div class="kpi-value mono" id="kpi-pacer">0/2 Trades • +0.00%</div>
+        <div class="kpi-sub">
+          <span class="tag tag-turbo" id="kpi-pacer-mode">TURBO HUNT</span>
+          <span class="mono" id="kpi-pacer-timer">10:00 left</span>
+          <span>• Goal: &ge;2 trades &amp; &ge;+10%</span>
+        </div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-label">Session Net PnL</div>
+        <div class="kpi-value mono" id="kpi-pnl">$0.0000</div>
+        <div class="kpi-sub" id="kpi-winrate">0W / 0L (0.0% Win Rate)</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-label">Live Universe &amp; Bot Loop</div>
+        <div class="kpi-value mono" id="kpi-universe">Loading 51 pairs...</div>
+        <div class="kpi-sub" id="kpi-bot-state">IDLE • Loop 5s • Binance @rules Active</div>
+      </div>
+    </section>
+
+    <!-- 75% Capital Allocation Visualizer -->
+    <section class="card alloc-card">
+      <div class="alloc-header">
+        <div>
+          <h3>75% Dual-Sleeve Capital Allocation</h3>
+          <p class="muted">50% SCALP_10M (3 slots, &ge;+10% ROE target) + 25% SWING_4H (4h horizon, +200% ROE target) + 25% Untouched Reserve</p>
+        </div>
+        <div class="alloc-numbers mono" id="alloc-summary">Used: $0.00 / $750.00</div>
+      </div>
+      <div class="alloc-bar">
+        <div class="alloc-seg seg-scalp" id="bar-scalp" style="width: 50%">
+          <span>50% SCALP_10M (<strong id="lbl-scalp-used">$0</strong> / <span id="lbl-scalp-cap">$500</span>)</span>
+        </div>
+        <div class="alloc-seg seg-swing" id="bar-swing" style="width: 25%">
+          <span>25% SWING_4H (<strong id="lbl-swing-used">$0</strong> / <span id="lbl-swing-cap">$250</span>)</span>
+        </div>
+        <div class="alloc-seg seg-reserve" style="width: 25%">
+          <span>25% RESERVE (<span id="lbl-reserve-cap">$250</span>)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Split Workspace -->
+    <section class="main-grid">
+      <!-- Left: Open Positions & Closed Trades -->
+      <div class="stack">
+        <div class="card">
+          <div class="card-head">
+            <h3>Open Positions &amp; -18% Loss Monitor</h3>
+            <span class="badge-chip" id="open-pos-count">0 Open</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Symbol / Sleeve</th>
+                  <th>Side &amp; Size</th>
+                  <th>Entry / Mark</th>
+                  <th>SL / TP</th>
+                  <th>ROE % / PnL</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="open-positions-body">
+                <tr><td colspan="6" class="empty-cell">No active positions. Activate bot to scan Top 25 Gainers/Losers + BTCUSD.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Live 24h Top 25 Gainers, Top 25 Losers &amp; BTCUSD</h3>
+            <div class="tab-group">
+              <button type="button" class="tab-btn active" data-mover-tab="all">All 51</button>
+              <button type="button" class="tab-btn" data-mover-tab="gainers">Top 25 Gainers</button>
+              <button type="button" class="tab-btn" data-mover-tab="losers">Top 25 Losers</button>
+              <button type="button" class="tab-btn" data-mover-tab="btc">BTCUSD</button>
+            </div>
+          </div>
+          <div class="table-wrap scroll-md">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank / Tag</th>
+                  <th>Symbol</th>
+                  <th>Mark Price</th>
+                  <th>24h Chg</th>
+                  <th>24h Turnover</th>
+                  <th>Spread</th>
+                  <th>Max Lev</th>
+                </tr>
+              </thead>
+              <tbody id="movers-body">
+                <tr><td colspan="7" class="empty-cell">Fetching live perpetuals from Delta Exchange...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: AI Execution Terminal & Trade History -->
+      <div class="stack">
+        <div class="card">
+          <div class="card-head">
+            <h3>Google AI Studio Live Terminal</h3>
+            <button type="button" class="btn btn-xs btn-ghost" id="btn-clear-logs">Clear</button>
+          </div>
+          <div class="terminal" id="terminal-log"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Closed Trades Journal</h3>
+            <div class="btn-row">
+              <button type="button" class="btn btn-xs btn-ghost" id="btn-export-csv">Export CSV</button>
+              <button type="button" class="btn btn-xs btn-ghost" id="btn-clear-history">Reset</button>
+            </div>
+          </div>
+          <div class="table-wrap scroll-sm">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Symbol</th>
+                  <th>Sleeve</th>
+                  <th>Side</th>
+                  <th>ROE %</th>
+                  <th>Net PnL</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody id="closed-trades-body">
+                <tr><td colspan="7" class="empty-cell">No closed trades yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- API Connection & Strategy Settings Modal -->
+  <div class="modal-backdrop hidden" id="connect-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-title">Connect API Providers &amp; Configure Bot</h2>
+          <p class="muted">Keys stay exclusively in your browser. Requests go directly to Google AI Studio &amp; Delta Exchange.</p>
+        </div>
+        <button type="button" class="close-x" id="btn-close-modal">&times;</button>
+      </div>
+
+      <form id="api-config-form" class="modal-body">
+        <div class="form-section">
+          <div class="sec-title">
+            <span>1. Google AI Studio (Primary AI Brain)</span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="ext-link">Get Gemini API Key &nearr;</a>
+          </div>
+          <div class="form-grid-2">
+            <label>
+              <span>Gemini API Key *</span>
+              <input type="password" id="inp-gemini-key" placeholder="AIzaSy..." autocomplete="off" />
+            </label>
+            <label>
+              <span>Gemini Model</span>
+              <select id="inp-gemini-model">
+                <option value="gemini-2.5-flash">gemini-2.5-flash (Fast &amp; Accurate)</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Reasoning)</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              </select>
+            </label>
+          </div>
+          <div class="test-row">
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-test-gemini">Test Google AI Studio</button>
+            <span class="test-msg" id="msg-test-gemini"></span>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="sec-title">
+            <span>2. Delta Exchange API (Execution &amp; Wallet)</span>
+            <span class="muted-sm">Required only for LIVE orders; Paper mode uses public feeds</span>
+          </div>
+          <div class="form-grid-3">
+            <label>
+              <span>Delta Exchange Region</span>
+              <select id="inp-delta-url">
+                <option value="https://api.india.delta.exchange">Delta India (api.india.delta.exchange)</option>
+                <option value="https://api.delta.exchange">Delta Global (api.delta.exchange)</option>
+              </select>
+            </label>
+            <label>
+              <span>Delta API Key</span>
+              <input type="password" id="inp-delta-key" placeholder="Paste Delta API Key" autocomplete="off" />
+            </label>
+            <label>
+              <span>Delta API Secret</span>
+              <input type="password" id="inp-delta-secret" placeholder="Paste Delta API Secret" autocomplete="off" />
+            </label>
+          </div>
+          <div class="test-row">
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-test-delta">Verify Delta Wallet &amp; IP</button>
+            <span class="test-msg" id="msg-test-delta"></span>
+          </div>
+        </div>
+
+        <details class="form-section">
+          <summary class="sec-title clickable">3. Optional Failover AI Keys &amp; Strategy Parameters (Click to expand)</summary>
+          <div class="form-grid-2 mt-sm">
+            <label>
+              <span>Groq API Key (Optional Browser Failover)</span>
+              <input type="password" id="inp-groq-key" placeholder="gsk_..." autocomplete="off" />
+            </label>
+            <label>
+              <span>Groq Model</span>
+              <input type="text" id="inp-groq-model" value="llama-3.3-70b-versatile" />
+            </label>
+            <label>
+              <span>Paper Virtual Equity (USD)</span>
+              <input type="number" id="inp-paper-equity" value="1000" min="10" step="10" />
+            </label>
+            <label>
+              <span>Total Funds Deployed (%)</span>
+              <input type="number" id="inp-total-pct" value="75" min="10" max="90" />
+            </label>
+            <label>
+              <span>Scalp / 4h Swing Split (%)</span>
+              <div class="split-inputs">
+                <input type="number" id="inp-scalp-pct" value="50" min="5" max="85" title="Short-term 10m Scalp %" />
+                <input type="number" id="inp-swing-pct" value="25" min="5" max="85" title="Long-term 4h Swing %" />
+              </div>
+            </label>
+            <label>
+              <span>Max Leverage (Scalp / 4h Swing)</span>
+              <div class="split-inputs">
+                <input type="number" id="inp-scalp-lev" value="25" min="1" max="100" />
+                <input type="number" id="inp-swing-lev" value="30" min="1" max="100" />
+              </div>
+            </label>
+            <label>
+              <span>-18% Loss Review Trigger ROE (%)</span>
+              <input type="number" id="inp-loss18" value="-18" max="-5" min="-50" />
+            </label>
+            <label>
+              <span>4h Swing Profit Target ROE (%)</span>
+              <input type="number" id="inp-swing-tp" value="200" min="20" max="500" />
+            </label>
+          </div>
+          <div class="form-grid-2 mt-sm">
+            <label>
+              <span>NVIDIA API Key (Works via Local Proxy)</span>
+              <input type="password" id="inp-nvidia-key" placeholder="nvapi-..." autocomplete="off" />
+            </label>
+            <label>
+              <span>Min Trades / 10m &amp; Min Scalp ROE (%)</span>
+              <div class="split-inputs">
+                <input type="number" id="inp-min-trades" value="2" min="1" max="10" />
+                <input type="number" id="inp-min-scalp-roe" value="10" min="2" max="100" />
+              </div>
+            </label>
+          </div>
+        </details>
+
+        <div class="modal-foot">
+          <label class="checkbox-row">
+            <input type="checkbox" id="inp-remember-local" />
+            <span>Remember keys on this browser (`localStorage`; uncheck to wipe on tab close)</span>
+          </label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" id="btn-clear-keys">Wipe Keys</button>
+            <button type="submit" class="btn btn-gold">Save &amp; Connect</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
